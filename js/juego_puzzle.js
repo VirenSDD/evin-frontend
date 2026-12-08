@@ -542,17 +542,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ── Registro de sesión ─────────────────────────────────────────────────────
- async function registrarSesion(aciertos, intentos) {
-  try {
-    const token    = localStorage.getItem('evin_token');
-    const user     = JSON.parse(localStorage.getItem('evin_user') || '{}');
-    await fetch('https://evin.click/api/v1/sesiones', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': token ? `Bearer ${token}` : '' },
-      body: JSON.stringify({ alumno: user.nombre || 'Anónimo', alumno_id: user.alumno_id || null, juego: 'Puzzle', aciertos, intentos })
-    });
-  } catch (e) { console.error('Error al registrar sesión:', e); }
-}
+  // Devuelve false si la sesión ha caducado al registrar (ver Api.registrarSesionJuego)
+  function registrarSesion(aciertos, intentos) {
+    return Api.registrarSesionJuego('Puzzle', aciertos, intentos);
+  }
 
   // ── Actualizar UI ──────────────────────────────────────────────────────────
   function actualizarUI() {
@@ -857,7 +850,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const precision = intentosTotal > 0 ? Math.round((aciertosTotal / intentosTotal) * 100) : 100;
 
     anunciar(`Juego completado. ${aciertosTotal} aciertos de ${intentosTotal} colocaciones, ${precision} por ciento de precisión, en ${tiempo} segundos.`);
-    await registrarSesion(aciertosTotal, intentosTotal || aciertosTotal);
+    if (!(await registrarSesion(aciertosTotal, intentosTotal || aciertosTotal))) return;
     showModal('🏆 ¡Completado!',
       `Has completado ${rondasMax} puzzles.\nPrecisión: ${precision}% (${aciertosTotal} aciertos, ${erroresTotal} errores)\nTiempo: ${tiempo}s`);
   }

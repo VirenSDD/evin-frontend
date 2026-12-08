@@ -143,6 +143,27 @@ const Api = {
     });
   },
 
+  // Registra el resultado de una partida con el usuario guardado en el navegador.
+  // Un fallo al registrar no interrumpe el juego: se anota en la consola.
+  // Devuelve false solo si la sesión ha caducado al registrar; en ese caso
+  // _fetch ya ha mostrado el aviso y el formulario de acceso, y el juego no
+  // debe mostrar su resultado encima.
+  async registrarSesionJuego(juego, aciertos, intentos, alumnoPorDefecto = 'Anónimo') {
+    const user        = JSON.parse(localStorage.getItem('evin_user') || '{}');
+    const habiaSesion = !!localStorage.getItem('evin_token');
+    try {
+      await this.crearSesion(user.nombre || alumnoPorDefecto, juego, aciertos, intentos, user.alumno_id || null);
+    } catch (e) { console.error('Error al registrar sesión:', e); }
+
+    const caducada = habiaSesion && !localStorage.getItem('evin_token');
+    if (caducada) {
+      document.querySelectorAll('main > section.juego-jugando')
+        .forEach(s => s.classList.remove('juego-jugando'));
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+    return !caducada;
+  },
+
   // ── Administración de usuarios (solo rol "tecnico") ───────────────────────
 
   getUsuarios() {

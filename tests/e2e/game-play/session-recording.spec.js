@@ -1,5 +1,6 @@
 const { test, expect } = require('../../support/test');
-const { GAMES, prepareGame, startGame, playToTheEnd, playABit, placePiece, advance } = require('../../support/games');
+const { storedSession } = require('../../support/page');
+const { GAMES, prepareGame, forgetSession, startGame, playToTheEnd, playABit, placePiece, advance } = require('../../support/games');
 
 const SESSION_CREATED = { status: 201, body: { id: 1 } };
 
@@ -113,10 +114,39 @@ test.describe('Session recording', () => {
     });
   }
 
-  // The next two scenarios describe the behaviour after the change in group 7
-  // of tasks.md (the games record the session through the shared client).
-  // Today each game calls the API on its own: a 401 does not end the session
-  // and without a token the Authorization header is sent empty.
-  test.fixme('Session expired during a game', () => {});
-  test.fixme('No stored token', () => {});
+  for (const { key, name } of GAMES) {
+    test(`Session expired during a game (${name})`, async ({ page, api }) => {
+      api.respond('POST', '/sesiones', { status: 401, body: { error: 'Token inválido' } });
+      const { game } = await prepareGame(page, api, key);
+      await startGame(page, game);
+
+      await playToTheEnd(page, key);
+
+      // Same outcome as "Token rejected" in session-and-access, and the game
+      // does not put its result on top of the notice.
+      await expect(page.locator('#modal')).toBeVisible();
+      await expect(page.locator('#modalTitle')).toHaveText('Sesión expirada');
+      expect(await storedSession(page)).toEqual({ token: null, user: null });
+      await expect(page.locator('#usuario')).toBeVisible();
+      await expect(page.locator('#nav-login-btn')).toBeVisible();
+      await expect(page.locator('#nav-perfil-btn')).toBeHidden();
+      await expect(page.locator(`#${game.section}`)).not.toHaveClass(/juego-jugando/);
+      expect(api.received('POST', '/sesiones')).toHaveLength(1);
+    });
+
+    test(`No stored token (${name})`, async ({ page, api }) => {
+      api.respond('POST', '/sesiones', { status: 401, body: { error: 'Token no proporcionado' } });
+      const { game } = await prepareGame(page, api, key);
+      await startGame(page, game);
+      await forgetSession(page);
+
+      await playToTheEnd(page, key);
+
+      await expect(page.locator('#modalTitle')).toHaveText(game.endTitle);
+      const calls = api.received('POST', '/sesiones');
+      expect(calls).toHaveLength(1);
+      expect(calls[0].headers).not.toHaveProperty('authorization');
+      expect(calls[0].body).toMatchObject({ juego: name, alumno_id: null });
+    });
+  }
 });

@@ -57,10 +57,10 @@ Each game SHALL record its result through the shared API client when the game en
 
 #### Scenario: Session expired during a game
 - **WHEN** the recording request answers 401 while a token is stored
-- **THEN** the session is ended as described in `session-and-access` (Expired session)
+- **THEN** the session is ended as described in `session-and-access` (Expired session), the game leaves play mode and its result is not shown over the notice
 
 #### Scenario: No stored token
-- **WHEN** a game ends with no token stored
+- **WHEN** a game ends with no token stored (the session was removed while playing, for example by logging out in another tab)
 - **THEN** the recording request is sent without an `Authorization` header
 
 ### Requirement: Level rules

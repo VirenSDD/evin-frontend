@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function finJuego(completado) {
     jugando = false;
     clearInterval(timerID);
-    await registrarSesion(encontradas.size, diferencias.size);
+    if (!(await registrarSesion(encontradas.size, diferencias.size))) return;
 
     if (mensajeEl) {
       mensajeEl.textContent  = completado
@@ -166,19 +166,10 @@ document.addEventListener('DOMContentLoaded', () => {
     timerID = setInterval(() => { segundos++; if (tiempoEl) tiempoEl.textContent = segundos; }, 1000);
   }
 
-  async function registrarSesion(aciertos, intentos) {
-  try {
-    const token    = localStorage.getItem('evin_token');
-    const user     = JSON.parse(localStorage.getItem('evin_user') || '{}');
-    const alumno   = user.nombre || 'Anónimo';
-    const alumnoId = user.alumno_id || null;
-    await fetch('https://evin.click/api/v1/sesiones', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': token ? `Bearer ${token}` : '' },
-      body: JSON.stringify({ alumno, alumno_id: alumnoId, juego: 'Encuentra las diferencias', aciertos, intentos })
-    });
-   } catch (e) { console.error('Error al registrar sesión:', e); }
-  } 
+  // Devuelve false si la sesión ha caducado al registrar (ver Api.registrarSesionJuego)
+  function registrarSesion(aciertos, intentos) {
+    return Api.registrarSesionJuego('Encuentra las diferencias', aciertos, intentos);
+  }
 
   window.iniciarDiferencias = function () {
     configNivel();

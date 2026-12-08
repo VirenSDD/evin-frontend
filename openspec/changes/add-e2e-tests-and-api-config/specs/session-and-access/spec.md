@@ -46,7 +46,7 @@ The page SHALL create an account for a family member or a student after checking
 
 #### Scenario: Password strength indicator
 - **WHEN** the visitor types a password in the sign-up form
-- **THEN** the strength label reads "Débil", "Regular", "Buena" or "Fuerte" according to how many of the four rules the password meets
+- **THEN** the strength label reads "Débil", "Regular", "Buena" or "Fuerte" when the password meets one, two, three or four of the rules, and is empty when it meets none
 
 #### Scenario: Error from the API
 - **WHEN** the API answers 422 with an `errors` list

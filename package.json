@@ -1,0 +1,23 @@
+{
+  "name": "evin-frontend",
+  "private": true,
+  "description": "Frontend de EVIN (Estimulación Visual en Internet). Las dependencias son solo de desarrollo: pruebas y análisis estático.",
+  "scripts": {
+    "serve": "http-server . -a 127.0.0.1 -p 4173 -c-1",
+    "test": "playwright test",
+    "lint": "eslint js tests playwright.config.js eslint.config.js && prettier --check tests playwright.config.js eslint.config.js package.json .prettierrc.json .github",
+    "format": "prettier --write tests playwright.config.js eslint.config.js package.json .prettierrc.json .github"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "http-server": "14.1.1",
+    "prettier": "3.10.2",
+    "vue": "3.5.47"
+  }
+}

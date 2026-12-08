@@ -75,6 +75,25 @@ Abre `http://localhost:8080`. Para que funcione el login, el backend tiene que e
 
 ---
 
+## Pruebas y análisis estático
+
+Las dependencias de `package.json` son solo de desarrollo: la web sigue sin necesitar compilación. Hace falta Node.js 24 (la versión está en `.nvmrc`).
+
+```bash
+npm ci                              # instala las dependencias
+npx playwright install chromium     # descarga el navegador de las pruebas (solo la primera vez)
+npm test                            # pruebas de extremo a extremo
+npm run lint                        # ESLint y comprobación de formato
+```
+
+Las pruebas (`tests/e2e/`) usan [Playwright](https://playwright.dev): abren la página en Chromium desde un servidor estático local y la manejan como lo haría una persona. Hay una carpeta por cada capacidad descrita en `openspec/`, un fichero por requisito y una prueba por escenario, con el mismo nombre que el escenario.
+
+Ninguna prueba habla con un servidor real. El fixture de `tests/support/test.js` responde él mismo a las llamadas a la API con las respuestas que declara cada prueba, sirve Vue desde `node_modules` y corta cualquier otra petición. Una prueba falla si la página pide una ruta de la API que no se ha simulado o intenta salir a otro servidor.
+
+`npm run serve` sirve la web en `http://127.0.0.1:4173` para verla a mano. Mientras la dirección de la API siga escrita en el código, la página abierta así llama a la API de producción (`evin.click`): sirve para mirar, no para probar con datos.
+
+GitHub Actions (`.github/workflows/ci.yml`) ejecuta `npm run lint` y `npm test` en cada pull request y en cada push a `develop` y `main`. Si una prueba falla, el informe y las trazas de Playwright quedan como artefacto de la ejecución.
+
 ## Decisiones técnicas
 
 - **Vue 3 sin bundler**: permite usar componentes reactivos sin la complejidad de un proceso de build, con un despliegue muy sencillo.

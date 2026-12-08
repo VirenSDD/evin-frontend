@@ -60,7 +60,7 @@ The page SHALL show the sessions and statistics of a student on request.
 
 #### Scenario: Trend
 - **WHEN** the statistics carry `tendencia` `mejorando`, `empeorando` or `estable`
-- **THEN** the profile shows "Mejorando", "Necesita atención" or "Estable" respectively, and "Sin datos suficientes" for any other value
+- **THEN** the profile shows "Mejorando", "Necesita atención" or "Estable" respectively, and no trend label for any other value
 
 #### Scenario: Data unavailable
 - **WHEN** either request fails

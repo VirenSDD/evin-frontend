@@ -14,6 +14,8 @@ const base = require('@playwright/test');
 
 const API_PREFIX = '/api/v1';
 const LOCAL_VUE = path.join(__dirname, '..', '..', 'node_modules', 'vue', 'dist', 'vue.global.prod.js');
+// index.html must ask for exactly the version installed in node_modules.
+const VUE_PATH = `/vue@${require('vue/package.json').version}/dist/vue.global.prod.js`;
 const EXTERNAL_STYLES = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 
 class MockApi {
@@ -109,7 +111,7 @@ const test = base.test.extend({
 
         if (url.origin === localOrigin) return route.continue();
 
-        if (url.hostname === 'unpkg.com' && url.pathname.startsWith('/vue@3')) {
+        if (url.hostname === 'unpkg.com' && url.pathname === VUE_PATH) {
           return route.fulfill({ path: LOCAL_VUE, contentType: 'application/javascript' });
         }
         if (EXTERNAL_STYLES.includes(url.hostname)) {

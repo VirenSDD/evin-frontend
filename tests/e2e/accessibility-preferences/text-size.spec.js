@@ -1,61 +1,61 @@
 const { test, expect } = require('../../support/test');
-const { abrirAnonimo } = require('../../support/pagina');
+const { openAnonymous } = require('../../support/page');
 
 const html = (page) => page.locator('html');
 
-async function esperarTamano(page, tamano) {
-  const clases = { normal: [], grande: ['texto-grande'], xgrande: ['texto-xgrande'] }[tamano];
-  await expect.poll(() => html(page).evaluate((el) => [...el.classList].filter((c) => c.startsWith('texto-')))).toEqual(clases);
+async function expectSize(page, size) {
+  const classes = { normal: [], large: ['texto-grande'], xlarge: ['texto-xgrande'] }[size];
+  await expect.poll(() => html(page).evaluate((el) => [...el.classList].filter((c) => c.startsWith('texto-')))).toEqual(classes);
 }
 
-const tamanoFuente = (page) => html(page).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+const fontSize = (page) => html(page).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 
 test.describe('Text size', () => {
   test.beforeEach(async ({ page, api }) => {
-    await abrirAnonimo(page, api);
+    await openAnonymous(page, api);
     await page.locator('footer a[href="#accesibilidad"]').click();
-    await esperarTamano(page, 'normal');
+    await expectSize(page, 'normal');
   });
 
   test('Increase', async ({ page }) => {
-    const normal = await tamanoFuente(page);
+    const normal = await fontSize(page);
 
     await page.locator('#texto-aumentar').click();
-    await esperarTamano(page, 'grande');
-    const grande = await tamanoFuente(page);
-    expect(grande).toBeGreaterThan(normal);
+    await expectSize(page, 'large');
+    const large = await fontSize(page);
+    expect(large).toBeGreaterThan(normal);
 
     await page.locator('#texto-aumentar').click();
-    await esperarTamano(page, 'xgrande');
-    const xgrande = await tamanoFuente(page);
-    expect(xgrande).toBeGreaterThan(grande);
+    await expectSize(page, 'xlarge');
+    const xlarge = await fontSize(page);
+    expect(xlarge).toBeGreaterThan(large);
 
     await page.locator('#texto-aumentar').click();
-    await esperarTamano(page, 'xgrande');
-    expect(await tamanoFuente(page)).toBe(xgrande);
+    await expectSize(page, 'xlarge');
+    expect(await fontSize(page)).toBe(xlarge);
   });
 
   test('Decrease', async ({ page }) => {
     await page.locator('#texto-disminuir').click();
 
-    await esperarTamano(page, 'normal');
+    await expectSize(page, 'normal');
   });
 
   test('Reset', async ({ page }) => {
-    for (const pulsaciones of [1, 2]) {
-      for (let i = 0; i < pulsaciones; i++) await page.locator('#texto-aumentar').click();
+    for (const presses of [1, 2]) {
+      for (let i = 0; i < presses; i++) await page.locator('#texto-aumentar').click();
       await page.locator('#texto-normal').click();
-      await esperarTamano(page, 'normal');
+      await expectSize(page, 'normal');
     }
   });
 
   test('Remembered', async ({ page }) => {
     await page.locator('#texto-aumentar').click();
     await page.locator('#texto-aumentar').click();
-    await esperarTamano(page, 'xgrande');
+    await expectSize(page, 'xlarge');
 
     await page.reload();
 
-    await esperarTamano(page, 'xgrande');
+    await expectSize(page, 'xlarge');
   });
 });

@@ -1,21 +1,21 @@
 const { test, expect } = require('../../support/test');
-const { abrirConSesion, menu } = require('../../support/pagina');
-const datos = require('../../fixtures/datos');
+const { openWithSession, menu } = require('../../support/page');
+const data = require('../../fixtures/data');
 
 test.describe('Game details', () => {
-  for (const cierre of ['button', 'Escape key']) {
-    test(`Details (closed with the ${cierre})`, async ({ page, api }) => {
-      const juego = datos.catalogo()[2];
-      await abrirConSesion(page, api, 'alumno');
+  for (const closing of ['button', 'Escape key']) {
+    test(`Details (closed with the ${closing})`, async ({ page, api }) => {
+      const game = data.catalog()[2];
+      await openWithSession(page, api, 'alumno');
       await menu(page, 'juegos').click();
 
-      await page.locator('#app-juegos .card-juego', { hasText: juego.nombre }).getByRole('button', { name: 'Detalles' }).click();
+      await page.locator('#app-juegos .card-juego', { hasText: game.nombre }).getByRole('button', { name: 'Detalles' }).click();
 
       await expect(page.locator('#modal')).toBeVisible();
-      await expect(page.locator('#modalTitle')).toHaveText(juego.nombre);
-      await expect(page.locator('#modalDesc')).toHaveText(juego.descripcion);
+      await expect(page.locator('#modalTitle')).toHaveText(game.nombre);
+      await expect(page.locator('#modalDesc')).toHaveText(game.descripcion);
 
-      if (cierre === 'button') await page.locator('#closeModal').click();
+      if (closing === 'button') await page.locator('#closeModal').click();
       else await page.keyboard.press('Escape');
 
       await expect(page.locator('#modal')).toBeHidden();

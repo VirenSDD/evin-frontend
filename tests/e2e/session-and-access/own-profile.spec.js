@@ -1,12 +1,12 @@
 const { test, expect } = require('../../support/test');
-const { abrirConSesion, sesionGuardada } = require('../../support/pagina');
-const datos = require('../../fixtures/datos');
+const { openWithSession, storedSession } = require('../../support/page');
+const data = require('../../fixtures/data');
 
 test.describe('Own profile', () => {
   let user;
 
   test.beforeEach(async ({ page, api }) => {
-    ({ user } = await abrirConSesion(page, api, 'padre'));
+    ({ user } = await openWithSession(page, api, 'padre'));
     await page.locator('#nav-perfil-btn').click();
   });
 
@@ -23,20 +23,20 @@ test.describe('Own profile', () => {
   });
 
   test('Update name and email', async ({ page, api }) => {
-    api.responder('PATCH', '/me', { body: datos.sesion('padre', { nombre: 'Fermín Nuevo', email: 'nuevo@example.test' }) });
+    api.respond('PATCH', '/me', { body: data.session('padre', { nombre: 'Fermín Nuevo', email: 'nuevo@example.test' }) });
 
     await page.locator('#perfil-nombre').fill('Fermín Nuevo');
     await page.locator('#perfil-email').fill('nuevo@example.test');
     await page.locator('#perfil-usuario-form').getByRole('button', { name: 'Guardar cambios' }).click();
 
     await expect(page.locator('#perfil-success')).toHaveText('¡Perfil actualizado correctamente!');
-    const [llamada] = api.recibidas('PATCH', '/me');
-    expect(llamada.cuerpo).toEqual({ nombre: 'Fermín Nuevo', email: 'nuevo@example.test' });
-    expect((await sesionGuardada(page)).user).toMatchObject({ nombre: 'Fermín Nuevo', email: 'nuevo@example.test' });
+    const [call] = api.received('PATCH', '/me');
+    expect(call.body).toEqual({ nombre: 'Fermín Nuevo', email: 'nuevo@example.test' });
+    expect((await storedSession(page)).user).toMatchObject({ nombre: 'Fermín Nuevo', email: 'nuevo@example.test' });
   });
 
   test('Change password', async ({ page, api }) => {
-    api.responder('PATCH', '/me', { body: datos.sesion('padre') });
+    api.respond('PATCH', '/me', { body: data.session('padre') });
 
     await page.locator('#perfil-pwd-actual').fill('Clave-actual-1');
     await page.locator('#perfil-pwd-nueva').fill('clavenueva');
@@ -44,8 +44,8 @@ test.describe('Own profile', () => {
     await page.locator('#perfil-usuario-form').getByRole('button', { name: 'Guardar cambios' }).click();
 
     await expect(page.locator('#perfil-success')).toBeVisible();
-    const [llamada] = api.recibidas('PATCH', '/me');
-    expect(llamada.cuerpo).toEqual({
+    const [call] = api.received('PATCH', '/me');
+    expect(call.body).toEqual({
       nombre: user.nombre,
       email: user.email,
       password_actual: 'Clave-actual-1',
@@ -60,6 +60,6 @@ test.describe('Own profile', () => {
     await page.locator('#perfil-usuario-form').getByRole('button', { name: 'Guardar cambios' }).click();
 
     await expect(page.locator('#perfil-error')).toHaveText('Las contraseñas nuevas no coinciden.');
-    expect(api.recibidas('PATCH', '/me')).toHaveLength(0);
+    expect(api.received('PATCH', '/me')).toHaveLength(0);
   });
 });

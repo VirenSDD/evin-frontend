@@ -1,27 +1,27 @@
 const { test, expect } = require('../../support/test');
-const { abrirAlumnos, tarjeta, nombres, atenderAvisos } = require('../../support/alumnos');
+const { openStudents, card, names, handleDialogs } = require('../../support/students');
 
 test.describe('Delete a student', () => {
   test('Confirmed', async ({ page, api }) => {
-    api.responder('DELETE', '/alumnos/42', { body: { message: 'Alumno y cuenta eliminados correctamente' } });
-    await abrirAlumnos(page, api);
-    const avisos = atenderAvisos(page, true);
+    api.respond('DELETE', '/alumnos/42', { body: { message: 'Alumno y cuenta eliminados correctamente' } });
+    await openStudents(page, api);
+    const dialogs = handleDialogs(page, true);
 
-    await tarjeta(page, 'Marcos Gil').getByRole('button', { name: 'Eliminar' }).click();
+    await card(page, 'Marcos Gil').getByRole('button', { name: 'Eliminar' }).click();
 
-    await expect(nombres(page)).toHaveText(['Lucía Pérez', 'Noa Ruiz']);
-    expect(avisos).toEqual([{ tipo: 'confirm', mensaje: '¿Seguro que quieres eliminar a Marcos Gil?' }]);
-    expect(api.recibidas('DELETE', '/alumnos/42')).toHaveLength(1);
+    await expect(names(page)).toHaveText(['Lucía Pérez', 'Noa Ruiz']);
+    expect(dialogs).toEqual([{ type: 'confirm', message: '¿Seguro que quieres eliminar a Marcos Gil?' }]);
+    expect(api.received('DELETE', '/alumnos/42')).toHaveLength(1);
   });
 
   test('Cancelled', async ({ page, api }) => {
-    await abrirAlumnos(page, api);
-    const avisos = atenderAvisos(page, false);
+    await openStudents(page, api);
+    const dialogs = handleDialogs(page, false);
 
-    await tarjeta(page, 'Marcos Gil').getByRole('button', { name: 'Eliminar' }).click();
+    await card(page, 'Marcos Gil').getByRole('button', { name: 'Eliminar' }).click();
 
-    await expect.poll(() => avisos.length).toBe(1);
-    await expect(nombres(page)).toHaveText(['Lucía Pérez', 'Marcos Gil', 'Noa Ruiz']);
-    expect(api.recibidas('DELETE', /^\/alumnos\//)).toHaveLength(0);
+    await expect.poll(() => dialogs.length).toBe(1);
+    await expect(names(page)).toHaveText(['Lucía Pérez', 'Marcos Gil', 'Noa Ruiz']);
+    expect(api.received('DELETE', /^\/alumnos\//)).toHaveLength(0);
   });
 });

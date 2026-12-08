@@ -1,61 +1,61 @@
-// Fixture compartido de todas las pruebas.
+// Fixture shared by every test.
 //
-// Garantiza que una prueba nunca habla con un servidor real:
-//   - Solo se deja pasar lo que sirve el servidor estático local.
-//   - Las llamadas a la API (cualquier host, ruta /api/v1/...) se responden
-//     con las respuestas simuladas que declara cada prueba.
-//   - Vue se sirve desde la copia fijada en node_modules.
-//   - Las hojas de estilo externas (fuentes e iconos) se responden vacías.
-//   - Todo lo demás se aborta.
-// Si la página pide una ruta de la API que la prueba no ha simulado, la
-// prueba falla al terminar.
+// It guarantees that a test never talks to a real server:
+//   - Only what the local static server serves is let through.
+//   - Calls to the API (any host, path /api/v1/...) are answered with the
+//     mocked responses each test declares.
+//   - Vue is served from the pinned copy in node_modules.
+//   - External stylesheets (fonts and icons) are answered empty.
+//   - Everything else is aborted.
+// If the page requests an API path the test has not mocked, the test fails
+// when it ends.
 const path = require('node:path');
 const base = require('@playwright/test');
 
-const PREFIJO_API = '/api/v1';
-const VUE_LOCAL = path.join(__dirname, '..', '..', 'node_modules', 'vue', 'dist', 'vue.global.prod.js');
-const ESTILOS_EXTERNOS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
+const API_PREFIX = '/api/v1';
+const LOCAL_VUE = path.join(__dirname, '..', '..', 'node_modules', 'vue', 'dist', 'vue.global.prod.js');
+const EXTERNAL_STYLES = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 
-class ApiSimulada {
+class MockApi {
   constructor() {
-    this.respuestas = [];
-    this.llamadas = [];
-    this.sinSimular = [];
+    this.responses = [];
+    this.calls = [];
+    this.unmocked = [];
   }
 
   /**
-   * Declara la respuesta de una ruta. La última declaración gana.
-   * @param {string} metodo GET, POST, PATCH o DELETE
-   * @param {string|RegExp} ruta ruta sin el prefijo /api/v1 ni la consulta
-   * @param {{status?: number, body?: any}|Function} respuesta objeto, o función (llamada) => objeto, que puede ser asíncrona
+   * Declares the response of a path. The last declaration wins.
+   * @param {string} method GET, POST, PATCH or DELETE
+   * @param {string|RegExp} path path without the /api/v1 prefix and without the query
+   * @param {{status?: number, body?: any}|Function} response object, or function (call) => object, which may be async
    */
-  responder(metodo, ruta, respuesta = {}) {
-    this.respuestas.unshift({ metodo, ruta, respuesta });
+  respond(method, path, response = {}) {
+    this.responses.unshift({ method, path, response });
     return this;
   }
 
-  /** Hace que la ruta falle como si no hubiera red. */
-  fallar(metodo, ruta) {
-    return this.responder(metodo, ruta, { abortar: true });
+  /** Makes the path fail as if there were no network. */
+  fail(method, path) {
+    return this.respond(method, path, { abort: true });
   }
 
-  /** Llamadas recibidas para un método y una ruta. */
-  recibidas(metodo, ruta) {
-    return this.llamadas.filter((l) => l.metodo === metodo && coincide(ruta, l.ruta));
+  /** Calls received for a method and a path. */
+  received(method, path) {
+    return this.calls.filter((c) => c.method === method && matches(path, c.path));
   }
 
-  _buscar(metodo, ruta) {
-    return this.respuestas.find((r) => r.metodo === metodo && coincide(r.ruta, ruta));
+  _find(method, path) {
+    return this.responses.find((r) => r.method === method && matches(r.path, path));
   }
 }
 
-function coincide(patron, ruta) {
-  return patron instanceof RegExp ? patron.test(ruta) : patron === ruta;
+function matches(pattern, path) {
+  return pattern instanceof RegExp ? pattern.test(path) : pattern === path;
 }
 
-function generadorAleatorio(semilla) {
-  // mulberry32: secuencia fija para que los tableros sean reproducibles.
-  let a = semilla >>> 0;
+function seedRandom(seed) {
+  // mulberry32: a fixed sequence, so that boards are reproducible.
+  let a = seed >>> 0;
   Math.random = function () {
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
@@ -65,72 +65,72 @@ function generadorAleatorio(semilla) {
 }
 
 const test = base.test.extend({
-  semilla: [20261208, { option: true }],
+  seed: [20261208, { option: true }],
 
   api: [
-    async ({ page, baseURL, semilla }, use) => {
-      const api = new ApiSimulada();
-      const origenLocal = new URL(baseURL).origin;
-      const bloqueadas = [];
+    async ({ page, baseURL, seed }, use) => {
+      const api = new MockApi();
+      const localOrigin = new URL(baseURL).origin;
+      const blocked = [];
 
-      await page.addInitScript(generadorAleatorio, semilla);
+      await page.addInitScript(seedRandom, seed);
 
       await page.route('**/*', async (route) => {
-        const peticion = route.request();
-        const url = new URL(peticion.url());
+        const request = route.request();
+        const url = new URL(request.url());
 
-        if (url.pathname.startsWith(PREFIJO_API + '/') && url.origin !== origenLocal) {
-          const llamada = {
-            metodo: peticion.method(),
-            ruta: url.pathname.slice(PREFIJO_API.length),
-            consulta: Object.fromEntries(url.searchParams),
-            cabeceras: await peticion.allHeaders(),
-            cuerpo: peticion.postDataJSON(),
-            origen: url.origin,
+        if (url.pathname.startsWith(API_PREFIX + '/') && url.origin !== localOrigin) {
+          const call = {
+            method: request.method(),
+            path: url.pathname.slice(API_PREFIX.length),
+            query: Object.fromEntries(url.searchParams),
+            headers: await request.allHeaders(),
+            body: request.postDataJSON(),
+            origin: url.origin,
           };
-          if (llamada.metodo === 'OPTIONS') {
-            return route.fulfill({ status: 204, headers: cabecerasCors() });
+          if (call.method === 'OPTIONS') {
+            return route.fulfill({ status: 204, headers: corsHeaders() });
           }
-          api.llamadas.push(llamada);
-          const simulada = api._buscar(llamada.metodo, llamada.ruta);
-          if (!simulada) {
-            api.sinSimular.push(`${llamada.metodo} ${llamada.ruta}`);
+          api.calls.push(call);
+          const mock = api._find(call.method, call.path);
+          if (!mock) {
+            api.unmocked.push(`${call.method} ${call.path}`);
             return route.abort('blockedbyclient');
           }
-          const r = typeof simulada.respuesta === 'function' ? await simulada.respuesta(llamada) : simulada.respuesta;
-          if (r.abortar) return route.abort('failed');
+          const r = typeof mock.response === 'function' ? await mock.response(call) : mock.response;
+          if (r.abort) return route.abort('failed');
           return route.fulfill({
             status: r.status ?? 200,
             contentType: 'application/json',
-            headers: cabecerasCors(),
+            headers: corsHeaders(),
             body: JSON.stringify(r.body ?? {}),
           });
         }
 
-        if (url.origin === origenLocal) return route.continue();
+        if (url.origin === localOrigin) return route.continue();
 
         if (url.hostname === 'unpkg.com' && url.pathname.startsWith('/vue@3')) {
-          return route.fulfill({ path: VUE_LOCAL, contentType: 'application/javascript' });
+          return route.fulfill({ path: LOCAL_VUE, contentType: 'application/javascript' });
         }
-        if (ESTILOS_EXTERNOS.includes(url.hostname)) {
+        if (EXTERNAL_STYLES.includes(url.hostname)) {
           return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
         }
         if (url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
 
-        bloqueadas.push(peticion.url());
+        blocked.push(request.url());
         return route.abort('blockedbyclient');
       });
 
       await use(api);
 
-      base.expect(api.sinSimular, 'rutas de la API pedidas sin simular').toEqual([]);
-      base.expect(bloqueadas, 'peticiones a servidores externos').toEqual([]);
+      base.expect(api.unmocked, 'API paths requested without a mock').toEqual([]);
+      base.expect(blocked, 'requests to external servers').toEqual([]);
     },
     { auto: true },
   ],
 });
 
-function cabecerasCors() {
+function corsHeaders() {
   return {
     'access-control-allow-origin': '*',
     'access-control-allow-headers': '*',
@@ -138,4 +138,4 @@ function cabecerasCors() {
   };
 }
 
-module.exports = { test, expect: base.expect, ApiSimulada };
+module.exports = { test, expect: base.expect, MockApi };

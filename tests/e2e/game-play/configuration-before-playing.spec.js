@@ -1,26 +1,26 @@
 const { test, expect } = require('../../support/test');
-const { JUEGOS, prepararJuego, empezar } = require('../../support/juegos');
+const { GAMES, prepareGame, startGame } = require('../../support/games');
 
 test.describe('Configuration before playing', () => {
-  for (const { clave, nombre } of JUEGOS) {
-    test(`Game section opened (${nombre})`, async ({ page, api }) => {
-      const { juego } = await prepararJuego(page, api, clave, { nivel: null });
+  for (const { key, name } of GAMES) {
+    test(`Game section opened (${name})`, async ({ page, api }) => {
+      const { game } = await prepareGame(page, api, key, { level: null });
 
-      await expect(page.locator(`#${juego.seccion}`)).toBeVisible();
-      await expect(page.locator(juego.nivel)).toBeVisible();
-      await expect(page.locator(juego.empezar)).toBeVisible();
+      await expect(page.locator(`#${game.section}`)).toBeVisible();
+      await expect(page.locator(game.level)).toBeVisible();
+      await expect(page.locator(game.start)).toBeVisible();
     });
 
-    test(`Game started (${nombre})`, async ({ page, api }) => {
-      const { juego } = await prepararJuego(page, api, clave);
+    test(`Game started (${name})`, async ({ page, api }) => {
+      const { game } = await prepareGame(page, api, key);
 
-      await empezar(page, juego);
+      await startGame(page, game);
 
-      await expect(page.locator(juego.nivel)).toBeHidden();
-      await expect(page.locator(juego.tablero)).toBeVisible();
-      await expect(page.locator(juego.celdas).first()).toBeVisible();
-      for (const [contador, valor] of Object.entries(juego.contadores)) {
-        await expect(page.locator(contador)).toHaveText(valor);
+      await expect(page.locator(game.level)).toBeHidden();
+      await expect(page.locator(game.board)).toBeVisible();
+      await expect(page.locator(game.cells).first()).toBeVisible();
+      for (const [counter, value] of Object.entries(game.counters)) {
+        await expect(page.locator(counter)).toHaveText(value);
       }
     });
   }

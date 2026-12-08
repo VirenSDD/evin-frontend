@@ -1,110 +1,110 @@
 const { test, expect } = require('../../support/test');
-const { abrirAnonimo, menu, sesionGuardada } = require('../../support/pagina');
-const datos = require('../../fixtures/datos');
+const { openAnonymous, menu, storedSession } = require('../../support/page');
+const data = require('../../fixtures/data');
 
-const CLAVE = 'Clave-de-prueba-1';
-const MENSAJE_CLAVE_DEBIL = 'La contraseña debe tener mínimo 8 caracteres, una mayúscula, un número y un símbolo.';
+const PASSWORD = 'Clave-de-prueba-1';
+const WEAK_PASSWORD_MESSAGE = 'La contraseña debe tener mínimo 8 caracteres, una mayúscula, un número y un símbolo.';
 
-async function rellenar(
+async function fillForm(
   page,
-  { nombre = 'Fermín Familiar', email = 'padre@example.test', clave = CLAVE, repetida = clave, rol = 'padre' } = {},
+  { name = 'Fermín Familiar', email = 'padre@example.test', password = PASSWORD, repeated = password, role = 'padre' } = {},
 ) {
-  await page.locator('#register-name').fill(nombre);
+  await page.locator('#register-name').fill(name);
   await page.locator('#register-email').fill(email);
-  await page.locator('#register-password').fill(clave);
-  await page.locator('#register-password-confirm').fill(repetida);
-  if (rol) await page.locator('#register-category').selectOption(rol);
+  await page.locator('#register-password').fill(password);
+  await page.locator('#register-password-confirm').fill(repeated);
+  if (role) await page.locator('#register-category').selectOption(role);
 }
 
-const enviar = (page) => page.getByRole('button', { name: 'Crear cuenta' }).click();
+const submit = (page) => page.getByRole('button', { name: 'Crear cuenta' }).click();
 
 test.describe('Sign-up', () => {
   test.beforeEach(async ({ page, api }) => {
-    await abrirAnonimo(page, api);
+    await openAnonymous(page, api);
     await menu(page, 'usuario').click();
     await page.locator('#show-register').click();
   });
 
   test('Sign-up as family member', async ({ page, api }) => {
-    const respuesta = datos.sesion('padre');
-    api.responder('POST', '/register', { status: 201, body: respuesta });
+    const response = data.session('padre');
+    api.respond('POST', '/register', { status: 201, body: response });
 
-    await rellenar(page);
-    await enviar(page);
+    await fillForm(page);
+    await submit(page);
 
     await expect(page.locator('#inicio')).toBeVisible();
-    const [llamada] = api.recibidas('POST', '/register');
-    expect(llamada.cuerpo).toMatchObject({ nombre: 'Fermín Familiar', email: 'padre@example.test', password: CLAVE, role: 'padre' });
-    expect(await sesionGuardada(page)).toEqual(respuesta);
+    const [call] = api.received('POST', '/register');
+    expect(call.body).toMatchObject({ nombre: 'Fermín Familiar', email: 'padre@example.test', password: PASSWORD, role: 'padre' });
+    expect(await storedSession(page)).toEqual(response);
   });
 
   test('Roles offered', async ({ page }) => {
-    const opciones = page.locator('#register-category option:not([value=""])');
-    await expect(opciones).toHaveText(['Familiar / Padre', 'Alumno']);
+    const options = page.locator('#register-category option:not([value=""])');
+    await expect(options).toHaveText(['Familiar / Padre', 'Alumno']);
   });
 
   test('Student requires a course', async ({ page, api }) => {
     await expect(page.locator('#alumno-extra')).toBeHidden();
-    await rellenar(page, { rol: 'alumno' });
+    await fillForm(page, { role: 'alumno' });
     await expect(page.locator('#alumno-extra')).toBeVisible();
 
-    await enviar(page);
+    await submit(page);
 
     await expect(page.locator('#register-error')).toHaveText('El curso es obligatorio para alumnos.');
-    expect(api.recibidas('POST', '/register')).toHaveLength(0);
+    expect(api.received('POST', '/register')).toHaveLength(0);
   });
 
-  for (const [caso, clave] of [
+  for (const [variant, password] of [
     ['fewer than 8 characters', 'Ab1-xyz'],
     ['no uppercase letter', 'clave-de-prueba-1'],
     ['no digit', 'Clave-de-prueba'],
     ['no symbol', 'ClaveDePrueba1'],
   ]) {
-    test(`Weak password (${caso})`, async ({ page, api }) => {
-      await rellenar(page, { clave });
-      await enviar(page);
+    test(`Weak password (${variant})`, async ({ page, api }) => {
+      await fillForm(page, { password });
+      await submit(page);
 
-      await expect(page.locator('#register-error')).toHaveText(MENSAJE_CLAVE_DEBIL);
-      expect(api.recibidas('POST', '/register')).toHaveLength(0);
+      await expect(page.locator('#register-error')).toHaveText(WEAK_PASSWORD_MESSAGE);
+      expect(api.received('POST', '/register')).toHaveLength(0);
     });
   }
 
   test('Passwords do not match', async ({ page, api }) => {
-    await rellenar(page, { repetida: 'Clave-de-prueba-2' });
-    await enviar(page);
+    await fillForm(page, { repeated: 'Clave-de-prueba-2' });
+    await submit(page);
 
     await expect(page.locator('#register-error')).toHaveText('Las contraseñas no coinciden.');
-    expect(api.recibidas('POST', '/register')).toHaveLength(0);
+    expect(api.received('POST', '/register')).toHaveLength(0);
   });
 
   test('Password strength indicator', async ({ page }) => {
-    const etiqueta = page.locator('#password-strength-label');
-    for (const [clave, texto] of [
+    const label = page.locator('#password-strength-label');
+    for (const [password, text] of [
       ['abcdefgh', 'Débil'],
       ['A', 'Débil'],
       ['Abcdefgh', 'Regular'],
       ['Abcdefg1', 'Buena'],
       ['Abcdef-1', 'Fuerte'],
-      // Una contraseña que no cumple ninguna regla no muestra etiqueta.
+      // A password that meets no rule shows no label.
       ['abc', ''],
       ['', ''],
     ]) {
-      await page.locator('#register-password').fill(clave);
-      await expect(etiqueta).toHaveText(texto);
+      await page.locator('#register-password').fill(password);
+      await expect(label).toHaveText(text);
     }
   });
 
   test('Error from the API', async ({ page, api }) => {
-    api.responder('POST', '/register', {
+    api.respond('POST', '/register', {
       status: 422,
       body: { errors: ['Email ya está en uso', 'Nombre es demasiado corto'] },
     });
 
-    await rellenar(page);
-    await enviar(page);
+    await fillForm(page);
+    await submit(page);
 
     await expect(page.locator('#register-error')).toHaveText('Email ya está en uso, Nombre es demasiado corto');
     await expect(page.locator('#register-form')).toBeVisible();
-    expect(await sesionGuardada(page)).toEqual({ token: null, user: null });
+    expect(await storedSession(page)).toEqual({ token: null, user: null });
   });
 });

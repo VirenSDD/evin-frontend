@@ -1,9 +1,9 @@
-// Configuración de las pruebas de extremo a extremo.
-// La página se sirve desde un servidor estático local y ninguna petición
-// sale de la máquina: ver tests/support/test.js.
+// Configuration of the end-to-end tests.
+// The page is served from a local static server and no request leaves the
+// machine: see tests/support/test.js.
 const { defineConfig, devices } = require('@playwright/test');
 
-const PUERTO = 4173;
+const PORT = 4173;
 
 module.exports = defineConfig({
   testDir: './tests/e2e',
@@ -12,15 +12,15 @@ module.exports = defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
-    baseURL: `http://127.0.0.1:${PUERTO}`,
+    baseURL: `http://127.0.0.1:${PORT}`,
     locale: 'es-ES',
     timezoneId: 'Europe/Madrid',
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `npx http-server . -a 127.0.0.1 -p ${PUERTO} -c-1 --silent`,
-    url: `http://127.0.0.1:${PUERTO}/index.html`,
+    command: `npx http-server . -a 127.0.0.1 -p ${PORT} -c-1 --silent`,
+    url: `http://127.0.0.1:${PORT}/index.html`,
     reuseExistingServer: !process.env.CI,
   },
 });

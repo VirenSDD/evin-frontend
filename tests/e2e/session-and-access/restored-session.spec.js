@@ -1,9 +1,9 @@
 const { test, expect } = require('../../support/test');
-const { abrirConSesion } = require('../../support/pagina');
+const { openWithSession } = require('../../support/page');
 
 test.describe('Restored session', () => {
   test('Reload while logged in', async ({ page, api }) => {
-    const { user } = await abrirConSesion(page, api, 'profesor');
+    const { user } = await openWithSession(page, api, 'profesor');
 
     await expect(page.locator('#nav-perfil-btn')).toBeVisible();
     await expect(page.locator('#nav-login-btn')).toBeHidden();
@@ -16,7 +16,7 @@ test.describe('Restored session', () => {
 
     await expect(page.locator('#nav-perfil-btn')).toBeVisible();
     await expect(page.locator('#nav-dashboard-btn')).toBeVisible();
-    expect(api.recibidas('POST', '/login')).toHaveLength(0);
-    expect(api.recibidas('GET', '/me')).toHaveLength(0);
+    expect(api.received('POST', '/login')).toHaveLength(0);
+    expect(api.received('GET', '/me')).toHaveLength(0);
   });
 });

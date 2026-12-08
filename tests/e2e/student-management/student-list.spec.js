@@ -1,41 +1,41 @@
 const { test, expect } = require('../../support/test');
-const { abrirAlumnos, tarjetas, nombres } = require('../../support/alumnos');
-const datos = require('../../fixtures/datos');
+const { openStudents, cards, names } = require('../../support/students');
+const data = require('../../fixtures/data');
 
 test.describe('Student list', () => {
-  for (const rol of ['profesor', 'tecnico']) {
-    test(`Section opened (${rol})`, async ({ page, api }) => {
-      const { token } = await abrirAlumnos(page, api, rol);
+  for (const role of ['profesor', 'tecnico']) {
+    test(`Section opened (${role})`, async ({ page, api }) => {
+      const { token } = await openStudents(page, api, role);
 
-      const llamadas = api.recibidas('GET', '/alumnos');
-      expect(llamadas.at(-1).cabeceras.authorization).toBe(`Bearer ${token}`);
-      await expect(nombres(page)).toHaveText(datos.alumnos().map((a) => a.nombre));
+      const calls = api.received('GET', '/alumnos');
+      expect(calls.at(-1).headers.authorization).toBe(`Bearer ${token}`);
+      await expect(names(page)).toHaveText(data.students().map((a) => a.nombre));
     });
   }
 
   test('Search', async ({ page, api }) => {
-    await abrirAlumnos(page, api);
-    const buscador = page.getByRole('searchbox', { name: 'Buscar alumnos' });
+    await openStudents(page, api);
+    const searchBox = page.getByRole('searchbox', { name: 'Buscar alumnos' });
 
-    for (const [texto, esperados] of [
+    for (const [text, expected] of [
       ['MARCOS', ['Marcos Gil']],
       ['difícil', ['Noa Ruiz']],
       ['primaria', ['Lucía Pérez', 'Marcos Gil']],
       ['nadie', []],
       ['', ['Lucía Pérez', 'Marcos Gil', 'Noa Ruiz']],
     ]) {
-      await buscador.fill(texto);
-      await expect(nombres(page)).toHaveText(esperados);
+      await searchBox.fill(text);
+      await expect(names(page)).toHaveText(expected);
     }
   });
 
   test('List unavailable', async ({ page, api }) => {
-    await abrirAlumnos(page, api);
-    api.responder('GET', '/alumnos', { status: 500, body: { error: 'Fallo interno' } });
+    await openStudents(page, api);
+    api.respond('GET', '/alumnos', { status: 500, body: { error: 'Fallo interno' } });
 
     await page.locator('.menu-btn[href="#alumnos"]').click();
 
     await expect(page.locator('#app-alumnos > .form-error')).toHaveText('No se pudieron cargar los alumnos. ¿Estás logueado?');
-    await expect(tarjetas(page)).toHaveCount(0);
+    await expect(cards(page)).toHaveCount(0);
   });
 });

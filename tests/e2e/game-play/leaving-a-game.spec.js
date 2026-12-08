@@ -1,29 +1,29 @@
 const { test, expect } = require('../../support/test');
-const { JUEGOS, prepararJuego, empezar } = require('../../support/juegos');
+const { GAMES, prepareGame, startGame } = require('../../support/games');
 
 test.describe('Leaving a game', () => {
-  for (const { clave, nombre } of JUEGOS) {
-    test(`Back to the catalog (${nombre})`, async ({ page, api }) => {
-      const { juego } = await prepararJuego(page, api, clave);
-      await empezar(page, juego);
+  for (const { key, name } of GAMES) {
+    test(`Back to the catalog (${name})`, async ({ page, api }) => {
+      const { game } = await prepareGame(page, api, key);
+      await startGame(page, game);
 
-      await page.locator(juego.volver).click();
+      await page.locator(game.back).click();
 
       await expect(page.locator('#juegos')).toBeVisible();
-      await expect(page.locator(`#${juego.seccion}`)).toBeHidden();
-      await expect(page.locator(`#${juego.seccion}`)).not.toHaveClass(/juego-jugando/);
+      await expect(page.locator(`#${game.section}`)).toBeHidden();
+      await expect(page.locator(`#${game.section}`)).not.toHaveClass(/juego-jugando/);
     });
 
-    test(`Leaving fullscreen (${nombre})`, async ({ page, api }) => {
-      const { juego } = await prepararJuego(page, api, clave);
-      await empezar(page, juego);
+    test(`Leaving fullscreen (${name})`, async ({ page, api }) => {
+      const { game } = await prepareGame(page, api, key);
+      await startGame(page, game);
 
-      // El navegador avisa así a la página cuando se sale de pantalla completa.
+      // This is how the browser tells the page that fullscreen has been left.
       await page.evaluate(() => document.dispatchEvent(new Event('fullscreenchange')));
 
-      await expect(page.locator(`#${juego.seccion}`)).not.toHaveClass(/juego-jugando/);
-      await expect(page.locator(`#${juego.seccion}`)).toBeVisible();
-      await expect(page.locator(juego.nivel)).toBeVisible();
+      await expect(page.locator(`#${game.section}`)).not.toHaveClass(/juego-jugando/);
+      await expect(page.locator(`#${game.section}`)).toBeVisible();
+      await expect(page.locator(game.level)).toBeVisible();
     });
   }
 });

@@ -1,25 +1,25 @@
 const { test, expect } = require('../../support/test');
-const { abrirAnonimo, abrirConSesion, menu } = require('../../support/pagina');
+const { openAnonymous, openWithSession, menu } = require('../../support/page');
 
-const RESTRINGIDAS = { dashboard: '#nav-dashboard-btn', alumnos: '#nav-alumnos-btn', admin: '#nav-admin-btn' };
+const RESTRICTED = { dashboard: '#nav-dashboard-btn', alumnos: '#nav-alumnos-btn', admin: '#nav-admin-btn' };
 
-async function esperarEntradas(page, visibles) {
-  for (const [seccion, id] of Object.entries(RESTRINGIDAS)) {
-    if (visibles.includes(seccion)) await expect(page.locator(id)).toBeVisible();
+async function expectEntries(page, visible) {
+  for (const [section, id] of Object.entries(RESTRICTED)) {
+    if (visible.includes(section)) await expect(page.locator(id)).toBeVisible();
     else await expect(page.locator(id)).toBeHidden();
   }
 }
 
 test.describe('Navigation by role', () => {
   test('Anonymous visitor', async ({ page, api }) => {
-    await abrirAnonimo(page, api);
+    await openAnonymous(page, api);
 
-    for (const seccion of ['inicio', 'juegos', 'faqs']) await expect(menu(page, seccion)).toBeVisible();
-    await esperarEntradas(page, []);
+    for (const section of ['inicio', 'juegos', 'faqs']) await expect(menu(page, section)).toBeVisible();
+    await expectEntries(page, []);
   });
 
   test('Anonymous visitor opens the games', async ({ page, api }) => {
-    await abrirAnonimo(page, api);
+    await openAnonymous(page, api);
 
     await menu(page, 'juegos').click();
 
@@ -27,11 +27,11 @@ test.describe('Navigation by role', () => {
     await expect(page.locator('#juegos')).toBeHidden();
   });
 
-  for (const rol of ['alumno', 'padre']) {
-    test(`Student or family member (${rol})`, async ({ page, api }) => {
-      await abrirConSesion(page, api, rol);
+  for (const role of ['alumno', 'padre']) {
+    test(`Student or family member (${role})`, async ({ page, api }) => {
+      await openWithSession(page, api, role);
 
-      await esperarEntradas(page, []);
+      await expectEntries(page, []);
       await menu(page, 'juegos').click();
       await expect(page.locator('#juegos')).toBeVisible();
       await expect(page.locator('#app-juegos .card-juego')).toHaveCount(6);
@@ -39,14 +39,14 @@ test.describe('Navigation by role', () => {
   }
 
   test('Teacher', async ({ page, api }) => {
-    await abrirConSesion(page, api, 'profesor');
+    await openWithSession(page, api, 'profesor');
 
-    await esperarEntradas(page, ['dashboard', 'alumnos']);
+    await expectEntries(page, ['dashboard', 'alumnos']);
   });
 
   test('Technician', async ({ page, api }) => {
-    await abrirConSesion(page, api, 'tecnico');
+    await openWithSession(page, api, 'tecnico');
 
-    await esperarEntradas(page, ['dashboard', 'alumnos', 'admin']);
+    await expectEntries(page, ['dashboard', 'alumnos', 'admin']);
   });
 });

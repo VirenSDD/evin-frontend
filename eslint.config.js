@@ -1,12 +1,12 @@
-// Análisis estático: solo errores (reglas recomendadas de ESLint).
-// El código de js/ se analiza tal como está; las reglas que hoy incumple se
-// rebajan a aviso para no tocarlo, y quedan apuntadas como deuda.
+// Static analysis: errors only (ESLint recommended rules).
+// The code in js/ is analysed as it is; the rules it breaks today are lowered
+// to warnings so that it is left untouched, and stay noted as debt.
 const js = require('@eslint/js');
 const globals = require('globals');
 
-// Cada fichero de js/ se carga con su propia etiqueta <script> y se comunica
-// con los demás a través de estos nombres globales.
-const GLOBALES_ENTRE_FICHEROS = Object.fromEntries(
+// Each file in js/ is loaded with its own <script> tag and talks to the
+// others through these global names.
+const CROSS_FILE_GLOBALS = Object.fromEntries(
   [
     'Api',
     'Sonidos',
@@ -32,7 +32,7 @@ module.exports = [
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'script',
-      globals: { ...globals.browser, Vue: 'readonly', ...GLOBALES_ENTRE_FICHEROS },
+      globals: { ...globals.browser, Vue: 'readonly', ...CROSS_FILE_GLOBALS },
     },
     rules: {
       'no-redeclare': ['error', { builtinGlobals: false }],
@@ -50,7 +50,7 @@ module.exports = [
     },
   },
   {
-    // Código de los ayudantes de las pruebas que se ejecuta dentro de la página.
+    // Test helper code that runs inside the page.
     files: ['tests/**/*.js'],
     languageOptions: { globals: { ...globals.browser } },
   },

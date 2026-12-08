@@ -90,7 +90,9 @@ Las pruebas (`tests/e2e/`) usan [Playwright](https://playwright.dev): abren la p
 
 Ninguna prueba habla con un servidor real. El fixture de `tests/support/test.js` responde él mismo a las llamadas a la API con las respuestas que declara cada prueba, sirve Vue desde `node_modules` y corta cualquier otra petición. Una prueba falla si la página pide una ruta de la API que no se ha simulado o intenta salir a otro servidor.
 
-`npm run serve` sirve la web en `http://127.0.0.1:4173` para verla a mano. Mientras la dirección de la API siga escrita en el código, la página abierta así llama a la API de producción (`evin.click`): sirve para mirar, no para probar con datos.
+La dirección de la API está en `js/config.js` (`apiBaseUrl`). Por defecto es `/api/v1`, relativa, así que la web llama al mismo servidor que la ha servido; un despliegue con la API en otro servidor cambia solo ese fichero.
+
+`npm run serve` sirve la web en `http://127.0.0.1:4173` para verla a mano. Ese servidor no tiene API detrás, así que la página se ve pero sus llamadas fallan: no llega a producción ni a ningún otro servidor.
 
 GitHub Actions (`.github/workflows/ci.yml`) ejecuta `npm run lint` y `npm test` en cada pull request y en cada push a `develop` y `main`. Si una prueba falla, el informe y las trazas de Playwright quedan como artefacto de la ejecución.
 

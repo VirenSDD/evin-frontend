@@ -92,17 +92,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return Math.max(40, Math.min(90, Math.floor((anchoUtil - totalGaps) / cols)));
   }
 
- async function registrarSesion(aciertos, intentos) {
-  try {
-    const token    = localStorage.getItem('evin_token');
-    const user     = JSON.parse(localStorage.getItem('evin_user') || '{}');
-    await fetch('https://evin.click/api/v1/sesiones', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': token ? `Bearer ${token}` : '' },
-      body: JSON.stringify({ alumno: user.nombre || 'Anónimo', alumno_id: user.alumno_id || null, juego: 'Cierre visual', aciertos, intentos })
-    });
-  } catch (e) { console.error('Error al registrar sesión:', e); }
-}
+  function registrarSesion(aciertos, intentos) {
+    return Api.registrarSesionJuego('Cierre visual', aciertos, intentos);
+  }
 
   function actualizarUI() {
     const cfg = configPorNivel();
@@ -254,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    await registrarSesion(rasgosAciertos, rasgosAciertos + rasgosErrores);
+    if (!(await registrarSesion(rasgosAciertos, rasgosAciertos + rasgosErrores))) return;
 
     if (completado) {
       // ── SONIDO VICTORIA ──

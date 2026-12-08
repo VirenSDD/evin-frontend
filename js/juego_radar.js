@@ -101,22 +101,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return Math.max(36, Math.min(80, tamano));
   }
 
-  async function registrarSesion(aciertos, intentos) {
-    try {
-      const token = localStorage.getItem('evin_token');
-      const user  = JSON.parse(localStorage.getItem('evin_user') || '{}');
-      await fetch('https://evin.click/api/v1/sesiones', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': token ? `Bearer ${token}` : '' },
-        body: JSON.stringify({
-          alumno:    user.nombre || usuarioActual,
-          alumno_id: user.alumno_id || null,
-          juego:     'Exploraciones',
-          aciertos,
-          intentos
-        })
-      });
-    } catch (e) { console.error('Error al registrar sesión:', e); }
+  function registrarSesion(aciertos, intentos) {
+    return Api.registrarSesionJuego('Exploraciones', aciertos, intentos, usuarioActual);
   }
 
   function actualizarUI() {
@@ -289,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    await registrarSesion(radarAciertos, radarAciertos + radarErrores);
+    if (!(await registrarSesion(radarAciertos, radarAciertos + radarErrores))) return;
 
     // ── SONIDO FIN ──
     if (completado) {

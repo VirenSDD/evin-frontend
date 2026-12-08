@@ -87,6 +87,8 @@ Add `Api.registrarSesionJuego(juego, aciertos, intentos)`, which reads the store
 
 - Kept as it is: the request body, the game names sent, when each game records, and that a failed recording never interrupts the game.
 - Deliberate differences: without a stored token the `Authorization` header is omitted instead of sent empty; and a 401 with a stored token now goes through the same expired-session handling as every other call (the session is cleared and the login form is shown), where today the game ignores it and the player keeps a dead session.
+- On that expired session the game leaves play mode and does not show its result: the result dialog would replace the "Sesión expirada" notice. `registrarSesionJuego` returns `false` in that case and each game stops there.
+- "Exploraciones" keeps its own fallback for the student name (the name stored when the page loaded), passed as an optional fourth argument; the other five use "Anónimo".
 
 ### Pinned Vue
 

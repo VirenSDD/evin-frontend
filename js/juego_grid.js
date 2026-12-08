@@ -60,17 +60,9 @@ document.addEventListener('DOMContentLoaded', () => {
               .map(({ v }) => v);
   }
 
-  async function registrarSesion(aciertos, intentos) {
-  try {
-    const token    = localStorage.getItem('evin_token');
-    const user     = JSON.parse(localStorage.getItem('evin_user') || '{}');
-    await fetch('https://evin.click/api/v1/sesiones', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': token ? `Bearer ${token}` : '' },
-      body: JSON.stringify({ alumno: user.nombre || 'Anónimo', alumno_id: user.alumno_id || null, juego: 'Recuerda las casillas', aciertos, intentos })
-    });
-  } catch (e) { console.error('Error al registrar sesión:', e); }
-}
+  function registrarSesion(aciertos, intentos) {
+    return Api.registrarSesionJuego('Recuerda las casillas', aciertos, intentos);
+  }
 
   window.crearTableroGrid = function () {
     leerDimensiones();
@@ -171,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (window.Sonidos) Sonidos.error();
     }
 
-    await registrarSesion(aciertos, numObjetivo);
+    if (!(await registrarSesion(aciertos, numObjetivo))) return;
 
     const msg = errores === 0
       ? '¡Perfecto! Has acertado todas las casillas.'

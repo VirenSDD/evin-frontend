@@ -42,17 +42,9 @@
 
   // ── Registro de sesión en el backend ──────────────────────────────────────
 
-  async function registrarSesion(aciertos, intentos) {
-  try {
-    const token    = localStorage.getItem('evin_token');
-    const user     = JSON.parse(localStorage.getItem('evin_user') || '{}');
-    await fetch('https://evin.click/api/v1/sesiones', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': token ? `Bearer ${token}` : '' },
-      body: JSON.stringify({ alumno: user.nombre || 'Anónimo', alumno_id: user.alumno_id || null, juego: 'Encuentra las parejas', aciertos, intentos })
-    });
-  } catch (e) { console.error('Error al registrar sesión:', e); }
-}
+  function registrarSesion(aciertos, intentos) {
+    return Api.registrarSesionJuego('Encuentra las parejas', aciertos, intentos);
+  }
   // ── Crear tablero ──────────────────────────────────────────────────────────
 
   window.crearCartasMemoria = function () {
@@ -161,7 +153,7 @@
 
     const aciertos = cartasMemoria.length / 2; // todas las parejas encontradas
 
-    await registrarSesion(aciertos, intentosMem);
+    if (!(await registrarSesion(aciertos, intentosMem))) return;
     if (window.Animaciones) Animaciones.victoria('juego_memoria');
     showModal(
       '¡Enhorabuena!',

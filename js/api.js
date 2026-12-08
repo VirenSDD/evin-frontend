@@ -2,7 +2,7 @@
 // Centraliza todas las llamadas al backend EVIN
 // Todos los métodos devuelven una Promise
 
-const API_URL = 'https://evin.click/api/v1';
+const API_URL = (window.EVIN_CONFIG && window.EVIN_CONFIG.apiBaseUrl) || '/api/v1';
 
 const Api = {
 
@@ -140,6 +140,22 @@ const Api = {
       method: 'POST',
       body: JSON.stringify({ alumno, alumno_id, juego, aciertos, intentos })
     });
+  },
+
+  async registrarSesionJuego(juego, aciertos, intentos, alumnoPorDefecto = 'Anónimo') {
+    const user        = JSON.parse(localStorage.getItem('evin_user') || '{}');
+    const habiaSesion = !!localStorage.getItem('evin_token');
+    try {
+      await this.crearSesion(user.nombre || alumnoPorDefecto, juego, aciertos, intentos, user.alumno_id || null);
+    } catch (e) { console.error('Error al registrar sesión:', e); }
+
+    const caducada = habiaSesion && !localStorage.getItem('evin_token');
+    if (caducada) {
+      document.querySelectorAll('main > section.juego-jugando')
+        .forEach(s => s.classList.remove('juego-jugando'));
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+    return !caducada;
   },
 
   // ── Administración de usuarios (solo rol "tecnico") ───────────────────────

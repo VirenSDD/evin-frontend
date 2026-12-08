@@ -2,7 +2,7 @@
 //
 // It guarantees that a test never talks to a real server:
 //   - Only what the local static server serves is let through.
-//   - Calls to the API (any host, path /api/v1/...) are answered with the
+//   - Calls to the API (any host, the local one included, path /api/v1/...) are answered with the
 //     mocked responses each test declares.
 //   - Vue is served from the pinned copy in node_modules.
 //   - External stylesheets (fonts and icons) are answered empty.
@@ -14,6 +14,7 @@ const base = require('@playwright/test');
 
 const API_PREFIX = '/api/v1';
 const LOCAL_VUE = path.join(__dirname, '..', '..', 'node_modules', 'vue', 'dist', 'vue.global.prod.js');
+const VUE_PATH = `/vue@${require('vue/package.json').version}/dist/vue.global.prod.js`;
 const EXTERNAL_STYLES = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 
 class MockApi {
@@ -79,7 +80,7 @@ const test = base.test.extend({
         const request = route.request();
         const url = new URL(request.url());
 
-        if (url.pathname.startsWith(API_PREFIX + '/') && url.origin !== localOrigin) {
+        if (url.pathname.startsWith(API_PREFIX + '/')) {
           const call = {
             method: request.method(),
             path: url.pathname.slice(API_PREFIX.length),
@@ -109,7 +110,7 @@ const test = base.test.extend({
 
         if (url.origin === localOrigin) return route.continue();
 
-        if (url.hostname === 'unpkg.com' && url.pathname.startsWith('/vue@3')) {
+        if (url.hostname === 'unpkg.com' && url.pathname === VUE_PATH) {
           return route.fulfill({ path: LOCAL_VUE, contentType: 'application/javascript' });
         }
         if (EXTERNAL_STYLES.includes(url.hostname)) {

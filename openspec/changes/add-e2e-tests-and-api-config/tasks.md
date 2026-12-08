@@ -2,7 +2,7 @@
 
 ## 1. Tooling
 
-- [ ] 1.1 Add `package.json` with the development dependencies and the `test`, `lint` and `serve` scripts, `.nvmrc`, and the ignore rules for `node_modules/` and test output; verify `npm ci` works from a clean clone
+- [x] 1.1 Add `package.json` with the development dependencies and the `test`, `lint` and `serve` scripts, `.nvmrc`, and the ignore rules for `node_modules/` and test output; verify `npm ci` works from a clean clone
 - [x] 1.2 Add `playwright.config.js` (Chromium, local static server, retries only in CI) and the shared fixture that simulates the API, blocks every other request and seeds `Math.random`; verify `npm test` finishes green with 0 tests and that a test requesting an unsimulated API path fails
 - [x] 1.3 Add the response builders in `tests/fixtures/` (users per role, catalog, students, sessions, statistics, dashboard) and verify their fields match the backend specs
 - [x] 1.4 Add ESLint and Prettier configuration and verify `npm run lint` passes without changing existing files
@@ -10,7 +10,7 @@
 
 ## 2. CI
 
-- [ ] 2.1 Add `.github/workflows/ci.yml` with the `lint` and `e2e` jobs and verify both pass on the pull request
+- [x] 2.1 Add `.github/workflows/ci.yml` with the `lint` and `e2e` jobs and verify both pass on the pull request
 - [ ] 2.2 Verify a failing test uploads the Playwright report and trace as an artifact
 
 ## 3. Baseline: session and access

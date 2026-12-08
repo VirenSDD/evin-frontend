@@ -38,10 +38,10 @@
 
 ## 7. Refactor
 
-- [ ] 7.1 Add `js/config.js`, load it before `js/api.js` and make `js/api.js` read the address from it; verify the whole baseline suite still passes unchanged
-- [ ] 7.2 Add `Api.registrarSesionJuego` and replace the six copies of `registrarSesion` with calls to it; verify the game tests still pass and add the tests for the two deliberate differences in `specs/game-play/spec.md`
-- [ ] 7.3 Add the tests for `specs/api-configuration/spec.md`, including the check that no file under `js/` or `index.html` contains an absolute API address
-- [ ] 7.4 Pin the Vue version in `index.html` and verify the suite passes with that exact file
+- [x] 7.1 Add `js/config.js`, load it before `js/api.js` and make `js/api.js` read the address from it; verify the whole baseline suite still passes unchanged
+- [x] 7.2 Add `Api.registrarSesionJuego` and replace the six copies of `registrarSesion` with calls to it; verify the game tests still pass and add the tests for the two deliberate differences in `specs/game-play/spec.md`
+- [x] 7.3 Add the tests for `specs/api-configuration/spec.md`, including the check that no file under `js/` or `index.html` contains an absolute API address
+- [x] 7.4 Pin the Vue version in `index.html` and verify the suite passes with that exact file
 
 ## 8. Integration
 

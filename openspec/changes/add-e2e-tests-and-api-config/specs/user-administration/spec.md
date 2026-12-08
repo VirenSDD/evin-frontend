@@ -30,7 +30,7 @@ The page SHALL change the role of an account after confirmation.
 
 #### Scenario: Cancelled
 - **WHEN** the administrator dismisses the confirmation
-- **THEN** no request is sent and the row keeps its role
+- **THEN** no request is sent and the row keeps its role label, although its selector keeps showing the dismissed role
 
 #### Scenario: Same role
 - **WHEN** the administrator selects the role the account already has
@@ -38,4 +38,4 @@ The page SHALL change the role of an account after confirmation.
 
 #### Scenario: Error from the API
 - **WHEN** the API rejects the change
-- **THEN** the API's message is shown and the row keeps its role
+- **THEN** the API's message is shown in place of the account list, and the account still has its role when the section is opened again

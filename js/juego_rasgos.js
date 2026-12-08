@@ -92,7 +92,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return Math.max(40, Math.min(90, Math.floor((anchoUtil - totalGaps) / cols)));
   }
 
-  // Devuelve false si la sesión ha caducado al registrar (ver Api.registrarSesionJuego)
   function registrarSesion(aciertos, intentos) {
     return Api.registrarSesionJuego('Cierre visual', aciertos, intentos);
   }

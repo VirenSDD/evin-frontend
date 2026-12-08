@@ -542,7 +542,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ── Registro de sesión ─────────────────────────────────────────────────────
-  // Devuelve false si la sesión ha caducado al registrar (ver Api.registrarSesionJuego)
   function registrarSesion(aciertos, intentos) {
     return Api.registrarSesionJuego('Puzzle', aciertos, intentos);
   }

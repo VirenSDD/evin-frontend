@@ -42,7 +42,6 @@
 
   // ── Registro de sesión en el backend ──────────────────────────────────────
 
-  // Devuelve false si la sesión ha caducado al registrar (ver Api.registrarSesionJuego)
   function registrarSesion(aciertos, intentos) {
     return Api.registrarSesionJuego('Encuentra las parejas', aciertos, intentos);
   }

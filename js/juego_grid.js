@@ -60,7 +60,6 @@ document.addEventListener('DOMContentLoaded', () => {
               .map(({ v }) => v);
   }
 
-  // Devuelve false si la sesión ha caducado al registrar (ver Api.registrarSesionJuego)
   function registrarSesion(aciertos, intentos) {
     return Api.registrarSesionJuego('Recuerda las casillas', aciertos, intentos);
   }

@@ -107,11 +107,6 @@ async function prepareGame(page, api, key, { role = 'alumno', level = 'facil' } 
   return { game, ...session };
 }
 
-/**
- * Removes the stored session without telling the page, as a logout in another
- * tab does. A visitor without a session cannot open a game, so this is how a
- * game ends with no token stored.
- */
 function forgetSession(page) {
   return page.evaluate(() => {
     localStorage.removeItem('evin_token');

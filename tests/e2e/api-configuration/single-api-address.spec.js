@@ -3,7 +3,6 @@ const { prepareGame, startGame, playToTheEnd } = require('../../support/games');
 
 const SESSION_CREATED = { status: 201, body: { id: 1 } };
 
-/** Loads the page as a teacher and plays a game to its end, so that both the page and a game call the API. */
 async function useThePage(page, api) {
   api.respond('POST', '/sesiones', SESSION_CREATED);
   const { game } = await prepareGame(page, api, 'pairs', { role: 'profesor' });

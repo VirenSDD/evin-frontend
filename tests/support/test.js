@@ -14,7 +14,6 @@ const base = require('@playwright/test');
 
 const API_PREFIX = '/api/v1';
 const LOCAL_VUE = path.join(__dirname, '..', '..', 'node_modules', 'vue', 'dist', 'vue.global.prod.js');
-// index.html must ask for exactly the version installed in node_modules.
 const VUE_PATH = `/vue@${require('vue/package.json').version}/dist/vue.global.prod.js`;
 const EXTERNAL_STYLES = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 

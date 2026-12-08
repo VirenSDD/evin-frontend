@@ -101,7 +101,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return Math.max(36, Math.min(80, tamano));
   }
 
-  // Devuelve false si la sesión ha caducado al registrar (ver Api.registrarSesionJuego)
   function registrarSesion(aciertos, intentos) {
     return Api.registrarSesionJuego('Exploraciones', aciertos, intentos, usuarioActual);
   }

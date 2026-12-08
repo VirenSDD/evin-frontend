@@ -2,7 +2,6 @@
 // Centraliza todas las llamadas al backend EVIN
 // Todos los métodos devuelven una Promise
 
-// La dirección de la API se define en js/config.js (se carga antes que este fichero)
 const API_URL = (window.EVIN_CONFIG && window.EVIN_CONFIG.apiBaseUrl) || '/api/v1';
 
 const Api = {
@@ -143,11 +142,6 @@ const Api = {
     });
   },
 
-  // Registra el resultado de una partida con el usuario guardado en el navegador.
-  // Un fallo al registrar no interrumpe el juego: se anota en la consola.
-  // Devuelve false solo si la sesión ha caducado al registrar; en ese caso
-  // _fetch ya ha mostrado el aviso y el formulario de acceso, y el juego no
-  // debe mostrar su resultado encima.
   async registrarSesionJuego(juego, aciertos, intentos, alumnoPorDefecto = 'Anónimo') {
     const user        = JSON.parse(localStorage.getItem('evin_user') || '{}');
     const habiaSesion = !!localStorage.getItem('evin_token');

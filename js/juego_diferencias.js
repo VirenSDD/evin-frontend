@@ -166,7 +166,6 @@ document.addEventListener('DOMContentLoaded', () => {
     timerID = setInterval(() => { segundos++; if (tiempoEl) tiempoEl.textContent = segundos; }, 1000);
   }
 
-  // Devuelve false si la sesión ha caducado al registrar (ver Api.registrarSesionJuego)
   function registrarSesion(aciertos, intentos) {
     return Api.registrarSesionJuego('Encuentra las diferencias', aciertos, intentos);
   }

@@ -122,8 +122,6 @@ test.describe('Session recording', () => {
 
       await playToTheEnd(page, key);
 
-      // Same outcome as "Token rejected" in session-and-access, and the game
-      // does not put its result on top of the notice.
       await expect(page.locator('#modal')).toBeVisible();
       await expect(page.locator('#modalTitle')).toHaveText('Sesión expirada');
       expect(await storedSession(page)).toEqual({ token: null, user: null });

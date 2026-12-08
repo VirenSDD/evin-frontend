@@ -12,7 +12,6 @@ test.describe('One client for every request', () => {
     await playToTheEnd(page, 'pairs');
     await expect(page.locator('#modalTitle')).toHaveText(game.endTitle);
 
-    // Calls made by the page on load (catalog, students, dashboard, accounts) and by the game.
     const paths = api.calls.map((call) => `${call.method} ${call.path}`);
     expect(paths).toEqual(expect.arrayContaining(['GET /juegos', 'GET /alumnos', 'GET /dashboard', 'GET /users', 'POST /sesiones']));
     for (const call of api.calls) {
@@ -23,7 +22,6 @@ test.describe('One client for every request', () => {
 
   test('No token', async ({ page, api }) => {
     api.respond('POST', '/sesiones', { status: 401, body: { error: 'Token no proporcionado' } });
-    // The catalog request of a visitor, and the recording of a game that ends after the session was removed.
     await openAnonymous(page, api);
     for (const call of api.received('GET', '/juegos')) expect(call.headers).not.toHaveProperty('authorization');
 

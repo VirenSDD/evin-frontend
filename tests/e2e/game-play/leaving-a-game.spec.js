@@ -18,7 +18,6 @@ test.describe('Leaving a game', () => {
       const { game } = await prepareGame(page, api, key);
       await startGame(page, game);
 
-      // This is how the browser tells the page that fullscreen has been left.
       await page.evaluate(() => document.dispatchEvent(new Event('fullscreenchange')));
 
       await expect(page.locator(`#${game.section}`)).not.toHaveClass(/juego-jugando/);

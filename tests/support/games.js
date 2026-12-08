@@ -1,5 +1,3 @@
-// Helpers to play the six games the way a person would: reading the board
-// on screen and clicking on it.
 const { expect } = require('@playwright/test');
 const { openWithSession, openGame } = require('./page');
 
@@ -86,14 +84,6 @@ const GAMES = [
 
 const gameByKey = (key) => GAMES.find((j) => j.key === key);
 
-/**
- * Opens the section of a game with a stored session and the page clock
- * paused: the game's timers only move forward with `advance`.
- *
- * The fullscreen request is replaced with one that does nothing, because in
- * a headless browser it resizes the page at an unpredictable moment and
- * several games rebuild the board when the size changes.
- */
 async function prepareGame(page, api, key, { role = 'alumno', level = 'facil' } = {}) {
   const game = gameByKey(key);
   await page.addInitScript(() => {
@@ -127,8 +117,6 @@ async function closeDialog(page) {
   await expect(page.locator('#modal')).toBeHidden();
 }
 
-// ── Encuentra las parejas ────────────────────────────────────────────────
-
 async function pairs(page) {
   const symbols = await page.locator('#memoria-grid .memoria-card').evaluateAll((els) => els.map((e) => e.dataset.simbolo));
   const bySymbol = new Map();
@@ -152,9 +140,6 @@ async function solvePairs(page) {
   }
 }
 
-// ── Recuerda las casillas ────────────────────────────────────────────────
-
-/** Indexes of the squares the round asks to remember (while they are shown). */
 function targetSquares(page) {
   return page
     .locator('#grid-tablero .grid-celda')
@@ -173,14 +158,11 @@ async function solveSquares(page, { mistakes = 0 } = {}) {
   return target;
 }
 
-// ── Exploraciones and Cierre visual ───────────────────────────────────────
-
 const ROUND_GAMES = {
   explorations: { cell: '#radar-grid .radar-cell:not(.radar-cell-referencia)', round: '#radar-ronda' },
   closure: { cell: '#rasgos-grid .rasgos-cell', round: '#rasgos-ronda' },
 };
 
-/** Board size and number of targets of the round on screen. */
 async function roundBoard(page, key) {
   const grid = key === 'explorations' ? '#radar-grid' : '#rasgos-grid';
   const columns = await page.locator(grid).evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
@@ -198,7 +180,6 @@ async function missCell(page, key) {
   await page.locator(`${ROUND_GAMES[key].cell}[data-es-objetivo="0"]:not([data-procesada])`).first().click();
 }
 
-/** After solving a round that is not the last one: closes the dialog and waits for the next. */
 async function nextRound(page, key, next, rounds) {
   await advance(page, 400);
   await closeDialog(page);
@@ -213,9 +194,6 @@ async function solveRounds(page, key, rounds) {
   }
 }
 
-// ── Encuentra las diferencias ────────────────────────────────────────────
-
-/** Indexes of the cells that differ between the two images. */
 async function differences(page) {
   const read = (id) =>
     page.locator(`${id} .dif-celda`).evaluateAll((els) =>
@@ -242,8 +220,6 @@ async function solveDifferences(page) {
   for (const i of await differences(page)) await cells.nth(i).click();
 }
 
-// ── Puzzle ───────────────────────────────────────────────────────────────
-
 async function placePiece(page, id, slot = id) {
   await page.locator(`#puzzle-piezas .puzzle-pieza[data-id="${id}"]`).click();
   await page.locator(`#puzzle-huecos .puzzle-hueco[data-pos="${slot}"]`).click();
@@ -266,9 +242,6 @@ async function solvePuzzles(page, rounds = 3) {
   }
 }
 
-// ── Whole game ───────────────────────────────────────────────────────────
-
-/** Plays a whole game without mistakes, at the easy level, from the moment start is pressed. */
 async function playToTheEnd(page, key) {
   if (key === 'pairs') return solvePairs(page);
   if (key === 'squares') return solveSquares(page);
@@ -278,7 +251,6 @@ async function playToTheEnd(page, key) {
   return solvePuzzles(page);
 }
 
-/** Makes a valid move without finishing the game. */
 async function playABit(page, key) {
   if (key === 'pairs') {
     const [[a, b]] = await pairs(page);

@@ -85,7 +85,6 @@ test.describe('Sign-up', () => {
       ['Abcdefgh', 'Regular'],
       ['Abcdefg1', 'Buena'],
       ['Abcdef-1', 'Fuerte'],
-      // A password that meets no rule shows no label.
       ['abc', ''],
       ['', ''],
     ]) {

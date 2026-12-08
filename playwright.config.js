@@ -1,6 +1,3 @@
-// Configuration of the end-to-end tests.
-// The page is served from a local static server and no request leaves the
-// machine: see tests/support/test.js.
 const { defineConfig, devices } = require('@playwright/test');
 
 const PORT = 4173;

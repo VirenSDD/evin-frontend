@@ -47,7 +47,6 @@ test.describe('Session recording', () => {
 
       await playToTheEnd(page, key);
 
-      // The request has already gone out and the result is not shown yet.
       await expect.poll(() => api.received('POST', '/sesiones').length).toBe(1);
       await expect(page.locator('#modal')).toBeHidden();
 

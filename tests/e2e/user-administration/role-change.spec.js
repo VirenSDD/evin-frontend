@@ -36,7 +36,6 @@ test.describe('Role change', () => {
     await expect.poll(() => dialogs.length).toBe(1);
     expect(api.received('PATCH', /^\/users\//)).toHaveLength(0);
     await expect(row(page, familyUser.nombre).locator('.user-role-badge')).toHaveText('Familiar');
-    // The selector keeps showing the dismissed role; the account does not change.
     await expect(row(page, familyUser.nombre).locator('select')).toHaveValue('profesor');
   });
 
@@ -60,10 +59,8 @@ test.describe('Role change', () => {
     await row(page, familyUser.nombre).locator('select').selectOption('profesor');
 
     await expect(page.locator('#app-admin .form-error')).toHaveText('Rol no válido. Roles permitidos: alumno, padre, profesor, tecnico');
-    // While the error is shown the accounts table is not visible.
     await expect(page.locator('#app-admin .admin-tabla')).toHaveCount(0);
 
-    // When the section is opened again the account still has its role.
     await menu(page, 'admin').click();
     await expect(row(page, familyUser.nombre).locator('.user-role-badge')).toHaveText('Familiar');
     await expect(page.locator('#app-admin .form-error')).toHaveCount(0);

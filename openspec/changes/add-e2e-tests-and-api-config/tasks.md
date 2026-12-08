@@ -24,6 +24,7 @@
 - [ ] 4.1 Tests for `specs/game-catalog/spec.md` and verify they pass
 - [ ] 4.2 Tests for configuration, play mode and leaving a game from `specs/game-play/spec.md`, run for each of the six games, and verify they pass
 - [ ] 4.3 Tests that play each of the six games to its end and check the recorded session, and verify they pass on repeated runs with the fixed seed
+- [ ] 4.4 Tests for the level rules of `specs/game-play/spec.md` (board size, rounds, targets and allowed errors of each game at its three levels) and verify they pass
 
 ## 5. Baseline: professionals and administration
 

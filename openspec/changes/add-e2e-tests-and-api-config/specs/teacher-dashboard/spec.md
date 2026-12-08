@@ -21,9 +21,13 @@ The page SHALL load the dashboard every time a professional opens the section an
 - **WHEN** the response carries `juegos_populares`, `actividad_reciente`, `activos_semana` and `sin_sesiones`
 - **THEN** each list is rendered with one entry per item
 
+#### Scenario: Trends
+- **WHEN** the response carries `tendencias` with `mejorando`, `estable` and `empeorando`
+- **THEN** the section shows the three figures under the labels "Mejorando", "Estable" and "Atención" respectively
+
 #### Scenario: Empty response
 - **WHEN** the response carries none of the fields
-- **THEN** the figures read 0 and the lists are empty
+- **THEN** the figures, including the three trend figures, read 0 and the lists are empty
 
 #### Scenario: Data unavailable
 - **WHEN** the request fails

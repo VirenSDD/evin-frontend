@@ -20,7 +20,7 @@ The frontend has no tests, no linter and no CI: every change is checked by hand 
 
 - `session-and-access`: login, sign-up, logout, restored and expired sessions, password recovery, own profile, and what each role can reach.
 - `game-catalog`: listing of the games, their details and opening a game.
-- `game-play`: what the six games have in common: configuration, play mode, leaving a game and recording the session.
+- `game-play`: what the six games have in common (configuration, play mode, leaving a game and recording the session) and what the chosen level changes in each game.
 - `student-management`: list, search, create, edit and delete students, their profile with statistics and the CSV export.
 - `teacher-dashboard`: activity overview for professionals.
 - `user-administration`: account listing and role change by an administrator.

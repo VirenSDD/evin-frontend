@@ -2,7 +2,7 @@
 //
 // It guarantees that a test never talks to a real server:
 //   - Only what the local static server serves is let through.
-//   - Calls to the API (any host, path /api/v1/...) are answered with the
+//   - Calls to the API (any host, the local one included, path /api/v1/...) are answered with the
 //     mocked responses each test declares.
 //   - Vue is served from the pinned copy in node_modules.
 //   - External stylesheets (fonts and icons) are answered empty.
@@ -79,7 +79,7 @@ const test = base.test.extend({
         const request = route.request();
         const url = new URL(request.url());
 
-        if (url.pathname.startsWith(API_PREFIX + '/') && url.origin !== localOrigin) {
+        if (url.pathname.startsWith(API_PREFIX + '/')) {
           const call = {
             method: request.method(),
             path: url.pathname.slice(API_PREFIX.length),

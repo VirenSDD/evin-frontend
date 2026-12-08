@@ -2,7 +2,8 @@
 // Centraliza todas las llamadas al backend EVIN
 // Todos los métodos devuelven una Promise
 
-const API_URL = 'https://evin.click/api/v1';
+// La dirección de la API se define en js/config.js (se carga antes que este fichero)
+const API_URL = (window.EVIN_CONFIG && window.EVIN_CONFIG.apiBaseUrl) || '/api/v1';
 
 const Api = {
 

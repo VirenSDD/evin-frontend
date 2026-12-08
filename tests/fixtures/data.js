@@ -1,7 +1,3 @@
-// Builders of the API responses the tests use.
-// The fields are the ones the EVIN backend returns (evin-backend,
-// controllers in app/controllers/api/v1).
-
 const ROLE_LABEL = { profesor: 'Profesor', tecnico: 'Técnico', padre: 'Familiar', alumno: 'Alumno' };
 
 const NAMES = { profesor: 'Paula Profesora', tecnico: 'Teo Técnico', padre: 'Fermín Familiar', alumno: 'Alba Alumna' };
@@ -19,7 +15,6 @@ function user(role = 'profesor', overrides = {}) {
   };
 }
 
-/** Response of /login, /register and PATCH /me. */
 function session(role = 'profesor', overrides = {}) {
   return { token: `token-for-${role}`, user: user(role, overrides) };
 }

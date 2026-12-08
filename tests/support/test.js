@@ -1,14 +1,3 @@
-// Fixture shared by every test.
-//
-// It guarantees that a test never talks to a real server:
-//   - Only what the local static server serves is let through.
-//   - Calls to the API (any host, the local one included, path /api/v1/...) are answered with the
-//     mocked responses each test declares.
-//   - Vue is served from the pinned copy in node_modules.
-//   - External stylesheets (fonts and icons) are answered empty.
-//   - Everything else is aborted.
-// If the page requests an API path the test has not mocked, the test fails
-// when it ends.
 const path = require('node:path');
 const base = require('@playwright/test');
 
@@ -24,23 +13,15 @@ class MockApi {
     this.unmocked = [];
   }
 
-  /**
-   * Declares the response of a path. The last declaration wins.
-   * @param {string} method GET, POST, PATCH or DELETE
-   * @param {string|RegExp} path path without the /api/v1 prefix and without the query
-   * @param {{status?: number, body?: any}|Function} response object, or function (call) => object, which may be async
-   */
   respond(method, path, response = {}) {
     this.responses.unshift({ method, path, response });
     return this;
   }
 
-  /** Makes the path fail as if there were no network. */
   fail(method, path) {
     return this.respond(method, path, { abort: true });
   }
 
-  /** Calls received for a method and a path. */
   received(method, path) {
     return this.calls.filter((c) => c.method === method && matches(path, c.path));
   }
@@ -55,7 +36,6 @@ function matches(pattern, path) {
 }
 
 function seedRandom(seed) {
-  // mulberry32: a fixed sequence, so that boards are reproducible.
   let a = seed >>> 0;
   Math.random = function () {
     a = (a + 0x6d2b79f5) | 0;

@@ -1,11 +1,6 @@
-// Static analysis: errors only (ESLint recommended rules).
-// The code in js/ is analysed as it is; the rules it breaks today are lowered
-// to warnings so that it is left untouched, and stay noted as debt.
 const js = require('@eslint/js');
 const globals = require('globals');
 
-// Each file in js/ is loaded with its own <script> tag and talks to the
-// others through these global names.
 const CROSS_FILE_GLOBALS = Object.fromEntries(
   [
     'Api',
@@ -50,7 +45,6 @@ module.exports = [
     },
   },
   {
-    // Test helper code that runs inside the page.
     files: ['tests/**/*.js'],
     languageOptions: { globals: { ...globals.browser } },
   },

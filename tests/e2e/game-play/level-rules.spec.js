@@ -161,14 +161,12 @@ test.describe('Level rules', () => {
         await startGame(page, game);
         const firstRoundTargets = (await roundBoard(page, key)).targets;
 
-        // First mistake, in round 1: the game goes on.
         await missCell(page, key);
         await advance(page, 500);
         await expect(page.locator(counter)).toHaveText('1 / 2');
         await expect(page.locator('#modal')).toBeHidden();
         expect(api.received('POST', '/sesiones')).toHaveLength(0);
 
-        // Second mistake, in round 2: the game ends as failed.
         await solveRound(page, key);
         await nextRound(page, key, 2, rounds);
         await missCell(page, key);
@@ -199,12 +197,10 @@ test.describe('Level rules', () => {
       await expect(page.locator('#diferencias-total')).toHaveText(String(count));
       expect(await differences(page)).toHaveLength(count);
 
-      // No limit of mistakes: after many misses the game is still open.
       for (let i = 0; i < 6; i++) await missDifference(page);
       await expect(page.locator('#modal')).toBeHidden();
       expect(api.received('POST', '/sesiones')).toHaveLength(0);
 
-      // A single round: finding every difference ends the game.
       await solveDifferences(page);
       await expect(page.locator('#modalTitle')).toHaveText('¡Enhorabuena!');
       expect(api.received('POST', '/sesiones')).toHaveLength(1);

@@ -1,8 +1,6 @@
-// Helpers for the students section.
 const { expect } = require('@playwright/test');
 const { openWithSession, menu } = require('./page');
 
-/** Opens the students section with the session of a professional already stored. */
 async function openStudents(page, api, role = 'profesor') {
   const session = await openWithSession(page, api, role);
   await menu(page, 'alumnos').click();
@@ -15,7 +13,6 @@ const cards = (page) => page.locator('#app-alumnos .card-alumno');
 const card = (page, name) => cards(page).filter({ hasText: name });
 const names = (page) => page.locator('#app-alumnos .card-alumno h3');
 
-/** Fields of the create and edit form, which have no associated label. */
 function form(page) {
   const root = page.locator('#app-alumnos .modal-overlay');
   return {
@@ -30,7 +27,6 @@ function form(page) {
   };
 }
 
-/** Answers the browser dialogs (confirm and alert) and records them. */
 function handleDialogs(page, accept = true) {
   const dialogs = [];
   page.on('dialog', async (dialog) => {
